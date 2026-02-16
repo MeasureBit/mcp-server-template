@@ -25,7 +25,28 @@ logging.basicConfig(
 logger = logging.getLogger("mcp-server")
 
 # Initialize FastMCP server
-mcp = FastMCP("your_mcp_name")
+# The instructions field tells LLMs how to use your server — workflow patterns,
+# what to ask users, how to present results, and important constraints.
+# This is the single most impactful way to guide LLM behavior.
+mcp = FastMCP(
+    "your_mcp_name",
+    instructions="""Describe what your MCP server does in 1-2 sentences.
+
+## Workflow
+Explain the typical tool call sequence. For example:
+1. tool_a — do this first
+2. tool_b — then do this with the result
+
+## Before calling any tool
+List what the LLM should collect from the user before making calls.
+
+## Presenting results
+Explain how the LLM should format and present tool output to the user.
+
+## Important
+List constraints, gotchas, and rules the LLM must follow.
+"""
+)
 
 # Register token persistence callback
 set_persist_callback(_persist_tokens_async)

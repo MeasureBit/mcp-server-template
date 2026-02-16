@@ -60,6 +60,44 @@ Production-ready MCP server template with full authentication infrastructure, ex
 | `migrations/` | SQL migrations for Supabase tables |
 | `static/` | Branding assets (favicon, logo) |
 
+## Server Instructions (LLM Guidance)
+
+The `instructions` parameter on `FastMCP()` is the most important way to control how LLMs use your server. It's returned during the MCP initialization handshake and tells the LLM everything it needs to know — no external skill files or documentation required.
+
+```python
+mcp = FastMCP(
+    "my_server",
+    instructions="""My server does X. Use tool_a for quick checks, tool_b for deep analysis.
+
+## Workflow
+1. tool_a — start here for fast results
+2. tool_b — use after tool_a when the user wants more detail
+
+## Before calling any tool
+Always ask the user for: their input data, preferred format, and any constraints.
+
+## Presenting results
+Lead with the key metric. Show supporting detail after. Never dump raw JSON.
+
+## Important
+- Never call tool_b without calling tool_a first.
+- Reuse results from earlier calls — don't repeat work.
+"""
+)
+```
+
+**What to include:**
+- **Workflow** — which tools to call in what order
+- **Prerequisites** — what to collect from the user before calling tools
+- **Output rules** — how to format and present results
+- **Constraints** — gotchas, ordering requirements, things to avoid
+- **Panel/state reuse** — when to reuse previous results vs. making new calls
+
+**What NOT to include:**
+- Internal implementation details (model names, scoring methodology)
+- API keys or credentials
+- Anything you wouldn't want shown to an end user
+
 ## Adding Tools
 
 Add tools to `server.py` using the `@mcp.tool` decorator:
